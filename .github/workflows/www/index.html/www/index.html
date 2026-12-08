@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FastPayUz — Fintech & Kripto</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2536;
+      --text: #f3f6fb;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --border: rgba(255,255,255,0.08);
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-2: #059669;
+      --border: rgba(15,23,42,0.09);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      transition: background 0.25s, color 0.25s;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 84px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+    .brand span { color: var(--accent); }
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .card-hero {
+      margin: 14px 16px;
+      padding: 20px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 65%, #065f46 100%);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(29,78,216,0.25);
+    }
+    .card-label { font-size: 12px; opacity: 0.8; }
+    .card-balance { font-size: 26px; font-weight: 800; margin: 6px 0 14px; }
+    .card-meta { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.85; }
+    .section { padding: 0 16px 14px; display: none; }
+    .section.active { display: block; }
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .box h3 { margin: 0 0 12px; font-size: 15px; }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .holder-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.green { background: var(--accent-2); }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .tx-amt { font-weight: 700; text-align: right; }
+    .biding-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8,12,20,0.85);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      color: #fff;
+    }
+    .biding-overlay.show { display: flex; }
+    .pulse-ring {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(59,130,246,0.28);
+      border: 2px solid #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      animation: pulse 0.9s infinite ease-out;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.88); box-shadow: 0 0 0 0 rgba(59,130,246,0.6); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 28px rgba(59,130,246,0); }
+      100% { transform: scale(0.88); box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+    .modal-bg.show { display: flex; }
+    .receipt {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .qr-box {
+      width: 96px;
+      height: 96px;
+      margin: 12px auto;
+      background: repeating-linear-gradient(45deg, var(--text) 0 6px, transparent 6px 12px),
+                  repeating-linear-gradient(-45deg, var(--text) 0 6px, transparent 6px 12px);
+      border-radius: 10px;
+      opacity: 0.85;
+    }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 12px;
+      z-index: 20;
+    }
+    .nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav button.active { color: var(--accent); }
+    .scanner-frame {
+      height: 160px;
+      border-radius: 16px;
+      background: #05080f;
+      border: 2px dashed var(--accent);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #93c5fd;
+      margin-bottom: 12px;
+    }
+    .laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+      animation: scan 2s infinite linear;
+    }
+    @keyframes scan {
+      0% { top: 10%; }
+      50% { top: 88%; }
+      100% { top: 10%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">FastPay<span>Uz</span></div>
+      <div>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊 Ovoz</button>
+        <button class="icon-btn" onclick="toggleTheme()">🌓 Rejim</button>
+      </div>
+    </div>
+
+    <div class="card-hero">
+      <div class="card-label">FastPayUz Platinum • Asosiy balans</div>
+      <div class="card-balance" id="balanceDisplay">5 000 000 000 so'm</div>
+      <div class="card-meta">
+        <span>8600 7777 **** 9090</span>
+        <span>UZCARD / HUMO</span>
+      </div>
+    </div>
+
+    <div class="section active" id="tab-transfer">
+      <div class="box">
+        <h3>Karta orqali o‘tkazma</h3>
+        <div class="chips" id="demoChips"></div>
+        <input id="cardInput" type="text" inputmode="numeric" maxlength="19" placeholder="8600 0000 0000 0000" oninput="onCardInput()" />
+        <div class="holder-box">
+          <div>
+            <div style="font-size:11px;color:var(--muted)" id="netLabel">Karta tarmog‘i</div>
+            <strong id="holderName">16 xonali raqam kiriting</strong>
+          </div>
+          <button class="icon-btn" onclick="editHolder()">✏️ Ism</button>
+        </div>
+        <input id="amountInput" type="number" min="1000" placeholder="Summa (so'mda), masalan 250000" />
+        <button class="btn" onclick="startTransfer()">Bi-ding! O‘tkazish</button>
+      </div>
+    </div>
+
+    <div class="section" id="tab-crypto">
+      <div class="box">
+        <h3>Kripto aktiv sotib olish</h3>
+        <select id="cryptoCoin">
+          <option value="BTC">Bitcoin (BTC) — 1 180 000 000 so'm</option>
+          <option value="ETH">Ethereum (ETH) — 41 500 000 so'm</option>
+          <option value="TON">Toncoin (TON) — 72 000 so'm</option>
+          <option value="USDT">Tether (USDT) — 12 850 so'm</option>
+        </select>
+        <input id="cryptoSom" type="number" placeholder="Necha so'mga olasiz? (masalan 10000000)" />
+        <button class="btn green" onclick="buyCrypto()">Aktiv sotib olish</button>
+      </div>
+      <div class="box">
+        <h3>Portfelim</h3>
+        <div id="portfolioList" style="font-size:13px;color:var(--muted)">Hali kripto aktiv xarid qilinmagan</div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-qr">
+      <div class="box">
+        <h3>QR Skaner</h3>
+        <div class="scanner-frame">
+          <div class="laser"></div>
+          <span>QR kodni ramkaga tuting</span>
+        </div>
+        <div class="chips">
+          <div class="chip" onclick="payMerchant('Korzinka Supermarket', 185000)">Korzinka • 185 000</div>
+          <div class="chip" onclick="payMerchant('EVOS Restoran', 94000)">EVOS • 94 000</div>
+          <div class="chip" onclick="payMerchant('Safia Bakery', 68000)">Safia • 68 000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-history">
+      <div class="box">
+        <h3>To‘lovlar tarixi (chek uchun bosing)</h3>
+        <div id="txList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="biding-overlay" id="bidingOverlay">
+    <div class="pulse-ring">BI-DING!</div>
+    <p id="bidingText" style="margin-top:18px;font-size:15px">To‘lov tasdiqlanmoqda...</p>
+  </div>
+
+  <div class="modal-bg" id="receiptModal" onclick="closeReceipt(event)">
+    <div class="receipt" onclick="event.stopPropagation()">
+      <div style="text-align:center">
+        <div style="font-weight:800;font-size:17px">FastPayUz Elektron Chek</div>
+        <div style="font-size:12px;color:var(--muted)" id="rTime"></div>
+      </div>
+      <div class="qr-box"></div>
+      <div id="rBody" style="font-size:13px;line-height:1.7"></div>
+      <button class="btn" style="margin-top:14px" onclick="document.getElementById('receiptModal').classList.remove('show')">Yopish</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" id="nav-transfer" onclick="switchTab('transfer')">💸 O‘tkazma</button>
+    <button id="nav-crypto" onclick="switchTab('crypto')">🪙 Kripto</button>
+    <button id="nav-qr" onclick="switchTab('qr')">📷 QR</button>
+    <button id="nav-history" onclick="switchTab('history')">🧾 Tarix</button>
+  </nav>
+
+  <script>
+    let balance = 5000000000;
+    let soundOn = true;
+    const demoCards = [
+      { num: "8600123456789010", name: "Alisher Valiyev" },
+      { num: "9860111122223333", name: "Madina Karimova" },
+      { num: "8600555566667777", name: "Sardor Rahimov" },
+      { num: "9860444433332222", name: "Jasur Tursunov" }
+    ];
+    const fallbackNames = ["Aziza Abdullayeva", "Bekzod Qodirov", "Dilnoza Rasulova", "Javohir Alimov"];
+    const cryptoRates = { BTC: 1180000000, ETH: 41500000, TON: 72000, USDT: 12850 };
+    const portfolio = {};
+    const history = [
+      { id: "FP-1001", title: "Boshlang‘ich balans", sub: "FastPayUz Platinum", amt: "+5 000 000 000 so'm", time: "Bugun" }
+    ];
+
+    function fmt(n) {
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+    }
+
+    function renderBalance() {
+      document.getElementById("balanceDisplay").textContent = fmt(balance);
+    }
+
+    function renderChips() {
+      const el = document.getElementById("demoChips");
+      el.innerHTML = demoCards.map(c =>
+        `<div class="chip" onclick="selectCard('${c.num}', '${c.name}')">${c.name.split(" ")[0]} • ${c.num.slice(-4)}</div>`
+      ).join("");
+    }
+
+    function selectCard(raw, name) {
+      document.getElementById("cardInput").value = raw.replace(/(.{4})/g, "$1 ").trim();
+      document.getElementById("holderName").textContent = name;
+      document.getElementById("netLabel").textContent = raw.startsWith("9860") ? "HUMO" : "UZCARD";
+      playBiding(false);
+    }
+
+    function onCardInput() {
+      const inp = document.getElementById("cardInput");
+      const digits = inp.value.replace(/\D/g, "").slice(0, 16);
+      inp.value = digits.replace(/(.{4})/g, "$1 ").trim();
+      const net = digits.startsWith("9860") ? "HUMO" : digits.startsWith("8600") ? "UZCARD" : "Karta tarmog‘i";
+      document.getElementById("netLabel").textContent = net;
+      if (digits.length < 16) {
+        document.getElementById("holderName").textContent = `${digits.length}/16 raqam kiritildi`;
+        return;
+      }
+      const found = demoCards.find(c => c.num === digits);
+      if (found) {
+        document.getElementById("holderName").textContent = found.name;
+      } else {
+        const idx = parseInt(digits.slice(-2), 10) % fallbackNames.length;
+        document.getElementById("holderName").textContent = fallbackNames[idx];
+      }
+    }
+
+    function editHolder() {
+      const current = document.getElementById("holderName").textContent;
+      const next = prompt("Qabul qiluvchi Ism-Familiyasini kiriting:", current);
+      if (next && next.trim()) {
+        document.getElementById("holderName").textContent = next.trim();
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊 Ovoz" : "🔇 Jim";
+    }
+
+    function playBiding(successChord = true) {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = successChord ? [587.33, 880, 1174.66] : [659.25];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.11);
+          osc.stop(ctx.currentTime + i * 0.11 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function runBidingSequence(label, onDone) {
+      const ov = document.getElementById("bidingOverlay");
+      document.getElementById("bidingText").textContent = label;
+      ov.classList.add("show");
+      playBiding(false);
+      setTimeout(() => {
+        playBiding(true);
+        ov.classList.remove("show");
+        onDone();
+      }, 950);
+    }
+
+    function startTransfer() {
+      const digits = document.getElementById("cardInput").value.replace(/\D/g, "");
+      const amt = Number(document.getElementById("amountInput").value);
+      const holder = document.getElementById("holderName").textContent;
+      if (digits.length !== 16) return alert("16 xonali karta raqamini kiriting!");
+      if (!amt || amt <= 0) return alert("Summani kiriting!");
+      if (amt > balance) return alert("Balansda mablag‘ yetarli emas!");
+
+      runBidingSequence(`${holder}ga o‘tkazilmoqda...`, () => {
+        balance -= amt;
+        renderBalance();
+        const tx = {
+          id: "FP-" + Math.floor(1000 + Math.random() * 9000),
+          title: holder,
+          sub: "•••• " + digits.slice(-4),
+          amt: "-" + fmt(amt),
+          time: new Date().toLocaleTimeString()
+        };
+        history.unshift(tx);
+        renderHistory();
+        openReceipt(tx);
+      });
+    }
+
+    function buyCrypto() {
+      const coin = document.getElementById("cryptoCoin").value;
+      const som = Number(document.getElementById("cryptoSom").value);
+      if (!som || som <= 0) return alert("Summani kiriting!");
+      if (som > balance) return alert("Balansda mablag‘ yetarli emas!");
+
+      runBidingSequence(`${coin} xarid qilinmoqda...`, () => {
+        const qty = (som / cryptoRates[coin]).toFixed(6);
+        balance -= som;
+        portfolio[coin] = (Number(portfolio[coin] || 0) + Number(qty)).toFixed(6);
+        renderBalance();
+        renderPortfolio();
+        const tx = {
+          id: "CR-" + Math.floor(1000 + Math.random() * 9000),
+          title: `Xarid: ${coin}`,
+          sub: `${qty} ${coin}`,
+          amt: "-" + fmt(som),
+          time: new Date().toLocaleTimeString()
+        };
+        history.unshift(tx);
+        renderHistory();
+        openReceipt(tx);
+      });
+    }
+
+    function payMerchant(merchant, amt) {
+      if (amt > balance) return alert("Balans yetarli emas!");
+      runBidingSequence(`${merchant} to‘lovi...`, () => {
+        balance -= amt;
+        renderBalance();
+        const tx = {
+          id: "QR-" + Math.floor(1000 + Math.random() * 9000),
+          title: merchant,
+          sub: "QR to‘lov",
+          amt: "-" + fmt(amt),
+          time: new Date().toLocaleTimeString()
+        };
+        history.unshift(tx);
+        renderHistory();
+        openReceipt(tx);
+      });
+    }
+
+    function renderPortfolio() {
+      const keys = Object.keys(portfolio);
+      const el = document.getElementById("portfolioList");
+      if (!keys.length) return;
+      el.innerHTML = keys.map(k => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>${k}</strong>: ${portfolio[k]}</div>`).join("");
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("txList");
+      el.innerHTML = history.map((tx, idx) => `
+        <div class="tx-item" onclick="openReceipt(history[${idx}])">
+          <div>
+            <div><strong>${tx.title}</strong></div>
+            <div class="tx-sub">${tx.sub} • ${tx.time}</div>
+          </div>
+          <div class="tx-amt">${tx.amt}</div>
+        </div>
+      `).join("");
+    }
+
+    function openReceipt(tx) {
+      document.getElementById("rTime").textContent = `${tx.id} • ${tx.time}`;
+      document.getElementById("rBody").innerHTML = `
+        <div><strong>Amal:</strong> ${tx.title}</div>
+        <div><strong>Tafsilot:</strong> ${tx.sub}</div>
+        <div><strong>Summa:</strong> ${tx.amt}</div>
+        <div><strong>Holat:</strong> Muvaffaqiyatli ✅</div>
+      `;
+      document.getElementById("receiptModal").classList.add("show");
+    }
+
+    function closeReceipt(e) {
+      if (e.target.id === "receiptModal") e.currentTarget.classList.remove("show");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+    }
+
+    renderBalance();
+    renderChips();
+    renderHistory();
+  </script>
+</body>
+</html>
